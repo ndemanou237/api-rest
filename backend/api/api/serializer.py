@@ -8,17 +8,22 @@ class ProductSerializer1(serializers.ModelSerializer):
     name = serializers.CharField(max_length=255)
     price_in_euros = serializers.SerializerMethodField()
     description_in_euros = serializers.SerializerMethodField()
+
+    # detail_link = serializers.CharField(source='get_absolute_url', read_only = True)
+    link = serializers.HyperlinkedIdentityField(view_name="api:product_api_view_detail", lookup_field='pk')
     class Meta:
         model = Product
-        fields = ['name','price','description','created_at', 'updated_at','price_in_euros','description_in_euros']
+        fields = ['name','price','description','created_at', 'updated_at','email','price_in_euros','description_in_euros','link']
         # read_only_fields = ['created_at', 'updated_at']
         excludes = ['created_at', 'updated_at']
 
     def get_price_in_euros(self, obj):
         return obj. get_price_in_euros()
 
-    def get_description(self, obj)  :
+    def get_description_in_euros(self, obj)  :
         return obj.get_description() 
+    # def get_detail_link(self,obj):
+    #     return obj.get_absolute_url()
 
     def validate_name(self, value):
         if value in ['shadow','noir']:

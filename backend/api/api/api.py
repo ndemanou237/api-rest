@@ -12,10 +12,12 @@ def product_api_view(request, pk=None, *args, **kwargs):
     if request.method == 'GET':
         if pk is not None:
             product = get_object_or_404(Product, pk=pk)
-            serializer = ProductSerializer1(product)
+            context={'request': request}
+            serializer = ProductSerializer1(product, context=context)
             return Response(serializer.data, status=status.HTTP_200_OK)
         products = Product.objects.all()
-        serializer = ProductSerializer1(products, many=True)
+        context={'request': request}
+        serializer = ProductSerializer1(products, many=True, context=context)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
     if request.method == 'POST':
@@ -23,7 +25,8 @@ def product_api_view(request, pk=None, *args, **kwargs):
         name = data.get('name')
         # if name in ['shadow','noir','rouge']:
         #     return Response({'message': 'Your are not allowed to use this name'}, status=status.HTTP_400_BAD_REQUEST)
-        serializer = ProductSerializer1(data=request.data)
+        context = {'request':request}
+        serializer = ProductSerializer1(data=request.data, context=context)
         if serializer.is_valid(raise_exception=True):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
